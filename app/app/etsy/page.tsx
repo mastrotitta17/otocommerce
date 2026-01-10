@@ -130,7 +130,7 @@ export default function EtsyAutomationPage() {
                 <DialogHeader>
                   <DialogTitle>Connect Etsy Store</DialogTitle>
                   <DialogDescription>
-                    Enter your store details to connect it to Otocommerce
+                    Enter your store details to connect it to ListFlow
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">
@@ -196,7 +196,7 @@ export default function EtsyAutomationPage() {
                 <DialogHeader>
                   <DialogTitle>Connect Etsy Store</DialogTitle>
                   <DialogDescription>
-                    Enter your store details to connect it to Otocommerce
+                    Enter your store details to connect it to ListFlow
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">

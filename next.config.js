@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'export',
+  // output: 'export', // <- BUNU ARTIK KULLANMIYORUZ
   eslint: {
     ignoreDuringBuilds: true,
   },

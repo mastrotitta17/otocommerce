@@ -7,7 +7,7 @@ export function Pricing() {
   const plans = [
     {
       name: 'AI Tools',
-      price: '$30',
+      price: '$30 USD',
       period: 'per month',
       description: 'Unlimited access to AI-powered title and image generators',
       features: [
@@ -20,7 +20,7 @@ export function Pricing() {
     },
     {
       name: 'Etsy Automation',
-      price: '$100',
+      price: '$100 USD',
       period: 'first store/month',
       description: 'Automate your Etsy store product uploads and management',
       features: [
@@ -70,6 +70,7 @@ export function Pricing() {
               <CardHeader>
                 <CardTitle className="text-2xl">{plan.name}</CardTitle>
                 <CardDescription>{plan.description}</CardDescription>
+
                 <div className="mt-4">
                   <span className="text-4xl font-bold">{plan.price}</span>
                   {plan.period && (
@@ -79,6 +80,7 @@ export function Pricing() {
                   )}
                 </div>
               </CardHeader>
+
               <CardContent>
                 <ul className="space-y-3">
                   {plan.features.map((feature) => (
@@ -88,6 +90,7 @@ export function Pricing() {
                     </li>
                   ))}
                 </ul>
+
                 <Link href="/register" className="mt-6 block">
                   <Button
                     className="w-full"
@@ -97,9 +100,32 @@ export function Pricing() {
                     {plan.disabled ? 'Coming soon' : 'Get started'}
                   </Button>
                 </Link>
+
+                {/* Stripe loves seeing this near the CTA */}
+                <p className="mt-3 text-xs text-muted-foreground text-center">
+                  Payments are securely processed by Stripe.
+                </p>
               </CardContent>
             </Card>
           ))}
+        </div>
+
+        {/* Stripe-required clarity block */}
+        <div className="mx-auto mt-10 max-w-3xl text-center text-sm text-muted-foreground space-y-2 leading-6">
+          <p>Subscriptions automatically renew unless cancelled.</p>
+          <p>You can cancel your subscription at any time from your dashboard.</p>
+          <p>Billing is monthly or yearly, depending on the plan you select.</p>
+          <p>
+            Refunds are subject to our{' '}
+            <Link className="underline hover:no-underline" href="/refund-policy">
+              Refund Policy
+            </Link>
+            .
+          </p>
+          <p>
+            Payments are securely processed by Stripe. We do not store credit card
+            details.
+          </p>
         </div>
       </div>
     </section>

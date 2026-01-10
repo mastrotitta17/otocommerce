@@ -24,7 +24,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // TODO: Replace with Supabase Auth - Check for existing session
-    const storedUser = localStorage.getItem('otocommerce_user');
+    const storedUser = localStorage.getItem('listflow_user');
     if (storedUser) {
       setUser(JSON.parse(storedUser));
     }
@@ -44,7 +44,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     setUser(mockUser);
-    localStorage.setItem('otocommerce_user', JSON.stringify(mockUser));
+    localStorage.setItem('list_user', JSON.stringify(mockUser));
     setIsLoading(false);
   };
 
@@ -61,14 +61,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     setUser(mockUser);
-    localStorage.setItem('otocommerce_user', JSON.stringify(mockUser));
+    localStorage.setItem('listflow_user', JSON.stringify(mockUser));
     setIsLoading(false);
   };
 
   const logout = () => {
     // TODO: Replace with Supabase Auth signOut
     setUser(null);
-    localStorage.removeItem('otocommerce_user');
+    localStorage.removeItem('listflow_user');
   };
 
   return (

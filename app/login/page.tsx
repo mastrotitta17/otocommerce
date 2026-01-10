@@ -38,14 +38,15 @@ export default function LoginPage() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4">
       <Link href="/" className="mb-8 flex items-center space-x-2">
         <ShoppingBag className="h-8 w-8 text-primary" />
-        <span className="text-2xl font-bold">Otocommerce</span>
+        <span className="text-2xl font-bold">ListFlow</span>
       </Link>
 
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>Welcome back</CardTitle>
-          <CardDescription>Sign in to your Otocommerce account</CardDescription>
+          <CardDescription>Sign in to your ListFlow account</CardDescription>
         </CardHeader>
+
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
@@ -72,13 +73,17 @@ export default function LoginPage() {
               />
             </div>
 
-            {error && (
-              <p className="text-sm text-destructive">{error}</p>
-            )}
+            {error && <p className="text-sm text-destructive">{error}</p>}
 
             <Button type="submit" className="w-full">
               Login
             </Button>
+
+            {/* Stripe clarity near the CTA */}
+            <div className="space-y-1 text-center text-xs text-muted-foreground">
+              <p>Payments are securely processed by Stripe.</p>
+              <p>Subscriptions automatically renew unless cancelled.</p>
+            </div>
 
             <p className="text-center text-sm text-muted-foreground">
               Don&apos;t have an account?{' '}

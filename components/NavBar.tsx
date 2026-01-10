@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ShoppingBag } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export function NavBar() {
@@ -9,9 +9,9 @@ export function NavBar() {
     <nav className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
-          <Link href="/" className="flex items-center space-x-2">
-            <ShoppingBag className="h-6 w-6 text-primary" />
-            <span className="text-xl font-bold">Otocommerce</span>
+          <Link href="/" className="group flex items-center space-x-2">
+            <Settings className="h-6 w-6 text-primary transition-transform duration-300 group-hover:rotate-90" />
+            <span className="text-xl font-bold">ListFlow</span>
           </Link>
 
           <div className="flex items-center space-x-4">

@@ -1,10 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-import { Sparkles, Wand, Image } from 'lucide-react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
@@ -12,79 +10,125 @@ export default function AIToolsPage() {
   const [usedCredits, setUsedCredits] = useState(0);
   const FREE_LIMIT = 10;
 
-  const [titleInput, setTitleInput] = useState('');
-  const [generatedTitle, setGeneratedTitle] = useState('');
-  const [titleLoading, setTitleLoading] = useState(false);
-
-  const [imageInput, setImageInput] = useState('');
-  const [generatedImage, setGeneratedImage] = useState('');
-  const [imageLoading, setImageLoading] = useState(false);
-
   const canGenerate = usedCredits < FREE_LIMIT;
 
+  // ===== TITLE GENERATOR STATE (aynı) =====
+  const [titleInput, setTitleInput] = useState('');
+  const [generatedTitle, setGeneratedTitle] = useState('');
+  const [generatedDescription, setGeneratedDescription] = useState('');
+  const [generatedTags, setGeneratedTags] = useState<string[]>([]);
+  const [titleLoading, setTitleLoading] = useState(false);
+  const [titleError, setTitleError] = useState<string | null>(null);
+
+  // ===== KEYWORD TOOL STATE (şimdilik placeholder) =====
+  const [keywordSeed, setKeywordSeed] = useState('');
+  const [keywordLoading, setKeywordLoading] = useState(false);
+  const [keywordError, setKeywordError] = useState<string | null>(null);
+  const [keywords, setKeywords] = useState<string[]>([]);
+
+  // ===== TITLE GENERATOR =====
   const handleGenerateTitle = async () => {
-    if (!canGenerate || !titleInput) return;
+    if (!canGenerate || !titleInput.trim()) return;
 
     setTitleLoading(true);
+    setTitleError(null);
 
-    // TODO: Send request to n8n webhook for title generation
-    await new Promise(resolve => setTimeout(resolve, 1500));
+    try {
+      const res = await fetch('/api/generate-etsy-seo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ description: titleInput }),
+      });
 
-    const mockTitle = `Premium ${titleInput} - Handcrafted | Unique Design | Fast Shipping`;
-    setGeneratedTitle(mockTitle);
-    setUsedCredits(prev => prev + 1);
-    setTitleLoading(false);
+      const data = await res.json();
+
+      if (!res.ok) {
+        setTitleError(data?.error || 'Bir hata oluştu.');
+        return;
+      }
+
+      setGeneratedTitle(data.title || '');
+      setGeneratedDescription(data.description || '');
+      setGeneratedTags(Array.isArray(data.tags) ? data.tags : []);
+      setUsedCredits((prev) => prev + 1);
+    } catch (err) {
+      console.error(err);
+      setTitleError('Sunucuya bağlanırken hata oluştu.');
+    } finally {
+      setTitleLoading(false);
+    }
   };
 
-  const handleGenerateImage = async () => {
-    if (!canGenerate || !imageInput) return;
+  // ===== KEYWORD TOOL (şimdilik mock) =====
+  const handleFindKeywords = async () => {
+    if (!keywordSeed.trim()) return;
 
-    setImageLoading(true);
+    // Şimdilik kredi düşürme yok (istersen ekleriz)
+    setKeywordLoading(true);
+    setKeywordError(null);
 
-    // TODO: Send request to n8n webhook for image generation
-    await new Promise(resolve => setTimeout(resolve, 2000));
-
-    setGeneratedImage('https://images.pexels.com/photos/1667073/pexels-photo-1667073.jpeg?auto=compress&cs=tinysrgb&w=400');
-    setUsedCredits(prev => prev + 1);
-    setImageLoading(false);
+    try {
+      // TODO: ileride burayı gerçek API'ye bağlarız
+      // Şimdilik mock sonuç:
+      const seed = keywordSeed.trim();
+      setKeywords([
+        `${seed} gift`,
+        `${seed} handmade`,
+        `${seed} for her`,
+        `${seed} for him`,
+        `${seed} home decor`,
+        `${seed} wall art`,
+        `${seed} custom`,
+        `${seed} personalized`,
+        `${seed} boho`,
+        `${seed} minimal`,
+      ]);
+    } catch (e) {
+      console.error(e);
+      setKeywordError('Bir hata oluştu.');
+    } finally {
+      setKeywordLoading(false);
+    }
   };
 
   const handleUpgrade = () => {
-    // TODO: Redirect to Stripe Checkout for billing
-    alert('TODO: Connect Stripe checkout for AI Tools subscription ($30/month)');
+    alert('Stripe eklenecek');
   };
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold">AI Tools</h1>
+        <h1 className="text-3xl font-bold">AI Title</h1>
         <p className="mt-2 text-muted-foreground">
-          Use AI to generate product titles and images for your listings.
+          Generate SEO titles and research keywords.
         </p>
       </div>
 
+      {/* ===== CREDITS (aynı) ===== */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
-            <span>Free Usage Credits</span>
-            <span className="text-sm font-normal text-muted-foreground">
-              {usedCredits} / {FREE_LIMIT} used
+            <span>Free Credits</span>
+            <span className="text-sm text-muted-foreground">
+              {usedCredits} / {FREE_LIMIT}
             </span>
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
+          <div className="h-2 bg-secondary rounded">
             <div
-              className="h-full bg-primary transition-all"
+              className="h-full bg-primary rounded transition-all"
               style={{ width: `${(usedCredits / FREE_LIMIT) * 100}%` }}
             />
           </div>
           {usedCredits >= FREE_LIMIT && (
             <Alert className="mt-4">
-              <Sparkles className="h-4 w-4" />
-              <AlertTitle>Free credits exhausted</AlertTitle>
+              <AlertTitle>Credits Finished</AlertTitle>
               <AlertDescription>
-                You have used all your free AI credits. Upgrade to continue using AI tools.
+                Upgrade to continue using AI tools.
+                <div className="mt-3">
+                  <Button onClick={handleUpgrade}>Upgrade</Button>
+                </div>
               </AlertDescription>
             </Alert>
           )}
@@ -92,135 +136,71 @@ export default function AIToolsPage() {
       </Card>
 
       <div className="grid gap-8 lg:grid-cols-2">
+        {/* ===== TITLE GENERATOR (aynı kalıyor) ===== */}
         <Card>
           <CardHeader>
-            <div className="flex items-center space-x-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
-                <Wand className="h-5 w-5 text-primary-foreground" />
-              </div>
-              <div>
-                <CardTitle>Title Generator</CardTitle>
-                <CardDescription>
-                  Generate SEO-friendly titles for your products
-                </CardDescription>
-              </div>
-            </div>
+            <CardTitle>Title Generator</CardTitle>
+            <CardDescription>SEO Etsy title, description, tags</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="title-input">Describe your product</Label>
-              <Input
-                id="title-input"
-                placeholder="e.g., Handmade crochet blanket"
-                value={titleInput}
-                onChange={(e) => setTitleInput(e.target.value)}
-                disabled={!canGenerate}
-              />
-            </div>
+            <Input
+              placeholder="Describe your product"
+              value={titleInput}
+              onChange={(e) => setTitleInput(e.target.value)}
+            />
 
-            <Button
-              onClick={handleGenerateTitle}
-              disabled={!canGenerate || !titleInput || titleLoading}
-              className="w-full"
-            >
-              {titleLoading ? 'Generating...' : 'Generate title'}
+            <Button onClick={handleGenerateTitle} className="w-full" disabled={!canGenerate}>
+              {titleLoading ? 'Generating...' : 'Generate'}
             </Button>
 
+            {!canGenerate && (
+              <p className="text-sm text-muted-foreground">
+                Free credits finished. Please upgrade.
+              </p>
+            )}
+
+            {titleError && <p className="text-red-500 text-sm">{titleError}</p>}
+
             {generatedTitle && (
-              <div className="rounded-lg border border-border bg-muted p-4">
-                <p className="text-sm font-medium">Generated Title:</p>
-                <p className="mt-2 text-sm">{generatedTitle}</p>
+              <div className="border p-4 rounded bg-muted space-y-2">
+                <div><b>Title:</b> {generatedTitle}</div>
+                <div><b>Description:</b> {generatedDescription}</div>
+                <div><b>Tags:</b> {generatedTags.join(', ')}</div>
               </div>
             )}
           </CardContent>
         </Card>
 
+        {/* ===== KEYWORD RESEARCH TOOL (yeni sağ taraf) ===== */}
         <Card>
           <CardHeader>
-            <div className="flex items-center space-x-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
-                <Image className="h-5 w-5 text-primary-foreground" />
-              </div>
-              <div>
-                <CardTitle>Image Generator</CardTitle>
-                <CardDescription>
-                  Generate product images with AI
-                </CardDescription>
-              </div>
-            </div>
+            <CardTitle>Keyword Research Tool</CardTitle>
+            <CardDescription>Keywords + tags ideas</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="image-input">Describe your product or style</Label>
-              <Input
-                id="image-input"
-                placeholder="e.g., Modern macrame wall hanging"
-                value={imageInput}
-                onChange={(e) => setImageInput(e.target.value)}
-                disabled={!canGenerate}
-              />
-            </div>
+            <Input
+              placeholder="Seed keyword (e.g. crochet keychain)"
+              value={keywordSeed}
+              onChange={(e) => setKeywordSeed(e.target.value)}
+            />
 
-            <Button
-              onClick={handleGenerateImage}
-              disabled={!canGenerate || !imageInput || imageLoading}
-              className="w-full"
-            >
-              {imageLoading ? 'Generating...' : 'Generate image'}
+            <Button onClick={handleFindKeywords} className="w-full">
+              {keywordLoading ? 'Searching...' : 'Find Keywords'}
             </Button>
 
-            <div className="aspect-square overflow-hidden rounded-lg border border-border bg-muted">
-              {generatedImage ? (
-                <img
-                  src={generatedImage}
-                  alt="Generated product"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                  Generated image will appear here
+            {keywordError && <p className="text-red-500 text-sm">{keywordError}</p>}
+
+            {keywords.length > 0 && (
+              <div className="border p-4 rounded bg-muted space-y-2">
+                <b>Results:</b>
+                <div className="text-sm text-muted-foreground">
+                  {keywords.join(', ')}
                 </div>
-              )}
-            </div>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
-
-      <Card className="border-primary">
-        <CardHeader>
-          <CardTitle className="flex items-center">
-            <Sparkles className="mr-2 h-5 w-5 text-primary" />
-            Upgrade to Pro
-          </CardTitle>
-          <CardDescription>
-            Unlock unlimited AI tools usage for $30/month
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ul className="mb-4 space-y-2 text-sm">
-            <li className="flex items-center">
-              <span className="mr-2 text-primary">✓</span>
-              Unlimited title generation
-            </li>
-            <li className="flex items-center">
-              <span className="mr-2 text-primary">✓</span>
-              Unlimited image generation
-            </li>
-            <li className="flex items-center">
-              <span className="mr-2 text-primary">✓</span>
-              Priority processing
-            </li>
-            <li className="flex items-center">
-              <span className="mr-2 text-primary">✓</span>
-              Advanced AI models
-            </li>
-          </ul>
-          <Button onClick={handleUpgrade} className="w-full" size="lg">
-            Upgrade for $30/month
-          </Button>
-          {/* TODO: Integrate Stripe subscription for AI tools */}
-        </CardContent>
-      </Card>
     </div>
   );
 }

@@ -21,7 +21,10 @@ export function DashboardNav() {
   const { user, logout } = useAuth();
 
   const tabs = [
-    { name: 'AI Tools', href: '/app/ai-tools' },
+    { name: 'AI Title', href: '/app/ai-tools' },
+    { name: 'AI Images', href: '/app/ai-images' },
+    { name: 'AI Drop', href: '/app/ai-drop' },
+    { name: 'AI Digital', href: '/app/ai-digital' },
     { name: 'Etsy Automation', href: '/app/etsy' },
     { name: 'eBay Automation', href: '/app/ebay' },
   ];
@@ -46,7 +49,7 @@ export function DashboardNav() {
         <div className="flex h-16 items-center justify-between">
           <Link href="/app/ai-tools" className="flex items-center space-x-2">
             <ShoppingBag className="h-6 w-6 text-primary" />
-            <span className="text-xl font-bold">Otocommerce</span>
+            <span className="text-xl font-bold">ListFlow</span>
           </Link>
 
           <div className="flex items-center space-x-1">
